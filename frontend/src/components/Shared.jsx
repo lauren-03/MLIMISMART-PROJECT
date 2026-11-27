@@ -144,10 +144,12 @@ export function Footer({ flush = false }) {
 // Guards the farmer-only screens. `booting` is respected so a page refresh
 // does not bounce a logged-in farmer to the login screen while the stored
 // token is still being verified.
-export function RequireAuth({ children, adminOnly = false }) {
-  const { farmer, isAdmin, booting } = useApp()
+export function RequireAuth({ children, adminOnly = false, officerOnly = false }) {
+  const { farmer, isAdmin, isOfficer, booting } = useApp()
   if (booting) return <Spinner />
   if (!farmer) return <Navigate to="/login" replace />
   if (adminOnly && !isAdmin) return <Navigate to="/dashboard" replace />
+  // An administrator may open the officer screens; a farmer may not.
+  if (officerOnly && !(isOfficer || isAdmin)) return <Navigate to="/dashboard" replace />
   return children
 }

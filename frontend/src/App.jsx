@@ -25,9 +25,14 @@ import Weather from './pages/Weather'
 const Admin = lazy(() => import('./pages/Admin'))
 const AreasMap = lazy(() => import('./pages/AreasMap'))
 const Harvest = lazy(() => import('./pages/Harvest'))
+const Officer = lazy(() => import('./pages/Officer'))
 
 const guarded = (element, adminOnly = false) => (
   <RequireAuth adminOnly={adminOnly}>{element}</RequireAuth>
+)
+
+const officerGuarded = (element) => (
+  <RequireAuth officerOnly>{element}</RequireAuth>
 )
 
 export default function App() {
@@ -65,6 +70,7 @@ export default function App() {
             <Route path="/history" element={guarded(<History />)} />
             <Route path="/profile" element={guarded(<Profile />)} />
             <Route path="/harvest" element={guarded(<Harvest />)} />
+            <Route path="/officer" element={officerGuarded(<Officer />)} />
             <Route path="/admin" element={guarded(<Admin />, true)} />
 
             <Route path="*" element={<NotFound />} />

@@ -105,6 +105,7 @@ export function AppProvider({ children }) {
       language,
       booting,
       isAdmin: farmer?.role === 'ADMIN',
+      isOfficer: farmer?.role === 'OFFICER',
       login,
       register,
       logout,

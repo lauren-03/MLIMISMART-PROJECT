@@ -12,7 +12,8 @@ from .database import active_database_url, init_db
 from .ml import learning
 from .services import sms_service, speech_service, tunnel
 from .routers import (
-    admin, advisory, auth, db_browser, farm, models_admin, sms, speech, ussd, weather,
+    admin, advisory, auth, db_browser, farm, models_admin,
+    officer, sms, speech, ussd, weather,
 )
 from .services.intent_model import classifier
 
@@ -103,6 +104,7 @@ app.include_router(farm.router)
 app.include_router(admin.router)
 app.include_router(db_browser.router)
 app.include_router(models_admin.router)
+app.include_router(officer.router)
 app.include_router(speech.router)
 
 

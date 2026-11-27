@@ -32,6 +32,7 @@ class Channel(str, PyEnum):
 
 class Role(str, PyEnum):
     FARMER = "FARMER"
+    OFFICER = "OFFICER"   # agricultural extension officer
     ADMIN = "ADMIN"
 
 
@@ -91,6 +92,14 @@ class AdviceResponse(Base):
     urgency: Mapped[str] = mapped_column(String(20), default="normal")
     reasoning: Mapped[str | None] = mapped_column(Text, nullable=True)
     weather_summary: Mapped[str | None] = mapped_column(String(255), nullable=True)
+    # Review by an agricultural extension officer. Advice is sent to the
+    # farmer immediately; the review is a later judgement on whether it
+    # was agronomically right, and it becomes training signal.
+    reviewed_by: Mapped[int | None] = mapped_column(
+        ForeignKey("farmers.farmer_id", ondelete="SET NULL"), nullable=True)
+    review_verdict: Mapped[str | None] = mapped_column(String(20), nullable=True)
+    review_note: Mapped[str | None] = mapped_column(Text, nullable=True)
+    reviewed_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
     created_at: Mapped[datetime] = mapped_column(DateTime, server_default=func.now())
 
     request: Mapped["AdviceRequest"] = relationship(back_populates="response")

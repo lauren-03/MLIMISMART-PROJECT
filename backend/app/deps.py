@@ -38,3 +38,11 @@ def get_current_admin(farmer: Farmer = Depends(get_current_farmer)) -> Farmer:
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN,
                             detail="Administrator access required")
     return farmer
+
+
+def get_current_officer(farmer: Farmer = Depends(get_current_farmer)) -> Farmer:
+    """An extension officer, or an administrator acting as one."""
+    if farmer.role not in (Role.OFFICER, Role.ADMIN):
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN,
+                            detail="Extension officer access required")
+    return farmer
