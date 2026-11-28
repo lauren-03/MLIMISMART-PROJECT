@@ -12,6 +12,7 @@ export const STRINGS = {
   navProfile:     { EN: 'My profile',            NY: 'Mbiri yanga' },
   navAdmin:       { EN: 'Admin',                 NY: 'Woyanganira' },
   navOfficer:     { EN: 'Officer review',       NY: 'Kuwunika kwa ofesala' },
+  navOfficerHome: { EN: 'My work',              NY: 'Ntchito yanga' },
 
   // ---- choosing an account type at registration ----
   accountTypeLabel: { EN: 'I am registering as',
@@ -25,10 +26,15 @@ export const STRINGS = {
   typeOfficerHint: { EN: 'I advise farmers and check the advice given',
                      NY: 'Ndimalangiza alimi ndi kuwunika uphungu' },
   officerPendingNote: {
-    EN: 'Your account will be created as a farmer. An administrator must '
-      + 'approve the extension officer role before you can review advice.',
-    NY: 'Akaunti yanu idzapangidwa ngati ya mlimi. Woyanganira ayenera '
-      + 'kuvomereza udindo wa ofesala musanayambe kuwunika uphungu.' },
+    EN: 'You will not be able to sign in until an administrator approves '
+      + 'your request. Registering as an extension officer does not give '
+      + 'you access on its own.',
+    NY: 'Simudzatha kulowa mpaka woyanganira atavomereza pempho lanu. '
+      + 'Kulembetsa ngati ofesala sikukupatsani mwayi wolowa nokha.' },
+  officerPendingTitle: {
+    EN: 'Waiting for approval',
+    NY: 'Mukudikira chivomerezo' },
+  backHome:       { EN: 'Back to home',         NY: 'Bwererani kunyumba' },
 
   // ---- an officer enrolling a farmer ----
   addFarmer:      { EN: 'Add a farmer',         NY: 'Onjezani mlimi' },

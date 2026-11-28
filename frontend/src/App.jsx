@@ -35,6 +35,12 @@ const officerGuarded = (element) => (
   <RequireAuth officerOnly>{element}</RequireAuth>
 )
 
+// Screens that belong to a grower working their own plot. An officer is
+// sent to their own dashboard rather than shown a farm they do not have.
+const growerGuarded = (element) => (
+  <RequireAuth farmerOnly>{element}</RequireAuth>
+)
+
 export default function App() {
   const { pathname } = useLocation()
   const { language, t } = useApp()
@@ -64,12 +70,12 @@ export default function App() {
             <Route path="/calendar" element={<Calendar />} />
             <Route path="/about" element={<About />} />
 
-            <Route path="/dashboard" element={guarded(<Dashboard />)} />
+            <Route path="/dashboard" element={growerGuarded(<Dashboard />)} />
             <Route path="/weather" element={guarded(<Weather />)} />
-            <Route path="/ask" element={guarded(<Ask />)} />
-            <Route path="/history" element={guarded(<History />)} />
+            <Route path="/ask" element={growerGuarded(<Ask />)} />
+            <Route path="/history" element={growerGuarded(<History />)} />
             <Route path="/profile" element={guarded(<Profile />)} />
-            <Route path="/harvest" element={guarded(<Harvest />)} />
+            <Route path="/harvest" element={growerGuarded(<Harvest />)} />
             <Route path="/officer" element={officerGuarded(<Officer />)} />
             <Route path="/admin" element={guarded(<Admin />, true)} />
 

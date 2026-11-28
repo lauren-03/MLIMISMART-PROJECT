@@ -1,5 +1,5 @@
 """Farmer registration, login and profile (Module 1: Farmer Management)."""
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, Depends, HTTPException, Response, status
 from pydantic import BaseModel, Field
 from sqlalchemy import select
 from sqlalchemy.orm import Session
@@ -35,8 +35,9 @@ def _area(value: str | None) -> str:
     return name
 
 
-@router.post("/register", response_model=TokenOut, status_code=status.HTTP_201_CREATED)
-def register(payload: FarmerRegister, db: Session = Depends(get_db)):
+@router.post("/register", status_code=status.HTTP_201_CREATED)
+def register(payload: FarmerRegister, response: Response,
+             db: Session = Depends(get_db)):
     existing = db.scalar(select(Farmer).where(Farmer.phone == payload.phone))
     if existing:
         raise HTTPException(
@@ -65,6 +66,22 @@ def register(payload: FarmerRegister, db: Session = Depends(get_db)):
     db.commit()
     db.refresh(farmer)
 
+    if farmer.officer_requested:
+        # An applicant for the officer role is not signed in and is given no
+        # token. The account exists but cannot be used until an
+        # administrator decides on the request, so applying for the role
+        # grants no access of any kind in the meantime.
+        response.status_code = status.HTTP_202_ACCEPTED
+        return {
+            "pending_approval": True,
+            "name": farmer.name,
+            "message": (
+                "Your request to join as an extension officer has been "
+                "received. An administrator must approve it before you can "
+                "sign in. You will not be able to log in until then."
+            ),
+        }
+
     token = create_access_token(farmer.farmer_id, farmer.role.value)
     return TokenOut(access_token=token, farmer=FarmerOut.model_validate(farmer))
 
@@ -80,6 +97,14 @@ def login(payload: FarmerLogin, db: Session = Depends(get_db)):
     if not farmer.is_active:
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN,
                             detail="This account has been disabled.")
+    if farmer.officer_requested:
+        # Applied for the officer role and still waiting. No sign-in at all
+        # until an administrator decides, so an unapproved applicant cannot
+        # use the system while their request sits in the queue.
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail=("Your extension officer request is still waiting for "
+                    "approval by an administrator. You cannot sign in yet."))
 
     token = create_access_token(farmer.farmer_id, farmer.role.value)
     return TokenOut(access_token=token, farmer=FarmerOut.model_validate(farmer))

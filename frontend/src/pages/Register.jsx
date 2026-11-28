@@ -24,6 +24,8 @@ export default function Register() {
   })
   const [error, setError] = useState(null)
   const [busy, setBusy] = useState(false)
+  // Set when an officer applicant registers: they get no session.
+  const [pending, setPending] = useState(null)
 
   useEffect(() => {
     api
@@ -45,11 +47,16 @@ export default function Register() {
     setBusy(true)
     setError(null)
     try {
-      await register({
+      const result = await register({
         ...form,
         farm_size_ha: form.farm_size_ha === '' ? null : Number(form.farm_size_ha),
         years_farming: form.years_farming === '' ? null : Number(form.years_farming),
       })
+      // An officer applicant has no session: there is nothing to go to.
+      if (result?.pending) {
+        setPending(result.message)
+        return
+      }
       navigate('/dashboard')
     } catch (err) {
       setError(errorMessage(err, t('errorGeneric')) ?? 'network')
@@ -69,6 +76,17 @@ export default function Register() {
                 <LanguageSelector compact />
               </div>
 
+              {pending ? (
+                <div className="text-center py-3">
+                  <i className="bi bi-hourglass-split display-5 text-tea" />
+                  <h2 className="h5 mt-3">{t('officerPendingTitle')}</h2>
+                  <p className="text-muted">{pending}</p>
+                  <Link className="btn btn-outline-tea mt-2" to="/">
+                    {t('backHome')}
+                  </Link>
+                </div>
+              ) : (
+              <>
               <ErrorBox error={error} />
 
               <form onSubmit={submit}>
@@ -228,6 +246,8 @@ export default function Register() {
                   {t('haveAccountQ')}
                 </Link>
               </p>
+              </>
+              )}
             </div>
           </div>
         </div>

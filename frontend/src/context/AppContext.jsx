@@ -64,8 +64,12 @@ export function AppProvider({ children }) {
   const register = useCallback(
     async (payload) => {
       const { data } = await api.post('/auth/register', payload)
+      // An applicant for the extension officer role is not signed in. The
+      // server issues no token until an administrator approves them, so
+      // there is no session to apply here.
+      if (data.pending_approval) return { pending: true, message: data.message }
       applySession(data)
-      return data.farmer
+      return { pending: false, farmer: data.farmer }
     },
     [applySession],
   )

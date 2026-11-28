@@ -105,7 +105,32 @@ export default function Navbar() {
 
         <div id="main-nav" className={`collapse navbar-collapse${open ? ' show' : ''}`}>
           <ul className="navbar-nav me-auto gap-xl-1">
-            {farmer ? (
+            {farmer && isOfficer ? (
+              /* An officer's work is review and enrolment, not asking for
+                 advice, so their navigation leads with their own screens. */
+              <>
+                <li className="nav-item">
+                  <NavLink to="/officer" className={linkClass} onClick={close}>
+                    {t('navOfficerHome')}
+                  </NavLink>
+                </li>
+                <li className="nav-item">
+                  <NavLink to="/weather" className={linkClass} onClick={close}>
+                    {t('navWeather')}
+                  </NavLink>
+                </li>
+                <li className="nav-item">
+                  <NavLink to="/calendar" className={linkClass} onClick={close}>
+                    {t('navCalendar')}
+                  </NavLink>
+                </li>
+                <li className="nav-item">
+                  <NavLink to="/map" className={linkClass} onClick={close}>
+                    {t('navMap')}
+                  </NavLink>
+                </li>
+              </>
+            ) : farmer ? (
               <>
                 <li className="nav-item">
                   <NavLink to="/dashboard" className={linkClass} onClick={close}>
@@ -149,7 +174,9 @@ export default function Navbar() {
                 {t('navAbout')}
               </NavLink>
             </li>
-            {(isOfficer || isAdmin) && (
+            {/* An officer already has this as their home link above, so it
+                is shown here only to an administrator. */}
+            {isAdmin && (
               <li className="nav-item">
                 <NavLink to="/officer" className={linkClass} onClick={close}>
                   {t('navOfficer')}

@@ -130,12 +130,22 @@ export default function Officer() {
 
   return (
     <div className="container py-4">
-      <PageHeader
-        title="Extension officer dashboard"
-        subtitle={language === 'ny'
-          ? 'Onani uphungu umene MlimiSmart wapereka, ndipo tsimikizani ngati ndi wolondola.'
-          : 'Review the advice MlimiSmart has given and record whether it was agronomically sound.'}
-      />
+      <div className="d-flex align-items-start gap-3 mb-4 p-3 rounded border-start border-4 border-tea bg-light">
+        <i className="bi bi-clipboard2-check display-6 text-tea" />
+        <div>
+          <p className="text-uppercase small text-muted mb-1 fw-semibold">
+            {language === 'ny' ? 'Ofesala wa ulimi' : 'Extension officer'}
+          </p>
+          <h1 className="h4 mb-1">
+            {language === 'ny' ? 'Ntchito yanu' : 'Your work'}
+          </h1>
+          <p className="text-muted mb-0 small">
+            {language === 'ny'
+              ? 'Onani uphungu umene MlimiSmart wapereka, tsimikizani ngati ndi wolondola, ndipo lembetsani alimi atsopano.'
+              : 'Check the advice MlimiSmart has given, record whether it was agronomically sound, and enrol growers who cannot register themselves.'}
+          </p>
+        </div>
+      </div>
 
       {error && <ErrorBox error={error} />}
 

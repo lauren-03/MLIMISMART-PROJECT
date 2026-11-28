@@ -22,7 +22,12 @@ export default function Login() {
     setError(null)
     try {
       const farmer = await login(form.phone, form.password)
-      navigate(farmer.role === 'ADMIN' ? '/admin' : '/dashboard')
+      // Each role lands on the screen that is actually theirs.
+      navigate(
+        farmer.role === 'ADMIN' ? '/admin'
+          : farmer.role === 'OFFICER' ? '/officer'
+            : '/dashboard',
+      )
     } catch (err) {
       setError(errorMessage(err, t('errorGeneric')) ?? 'network')
     } finally {
