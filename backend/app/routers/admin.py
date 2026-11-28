@@ -125,6 +125,50 @@ def farmers(
     return [FarmerOut.model_validate(row) for row in rows]
 
 
+@router.get("/officer-requests")
+def officer_requests(db: Session = Depends(get_db)):
+    """Accounts that asked to be extension officers and are still waiting.
+
+    Registration is open to anyone, so asking for the officer role only
+    records the request. Nothing is granted until an administrator acts on
+    it here, which is what keeps farmer records out of a stranger's hands.
+    """
+    rows = db.scalars(
+        select(Farmer)
+        .where(Farmer.officer_requested.is_(True), Farmer.role == Role.FARMER)
+        .order_by(Farmer.farmer_id.desc())
+    ).all()
+    return [{
+        "farmer_id": r.farmer_id,
+        "name": r.name,
+        "phone": r.phone,
+        "location": r.location,
+        "created_at": r.created_at,
+    } for r in rows]
+
+
+@router.post("/officer-requests/{farmer_id}")
+def decide_officer_request(farmer_id: int, action: str = Query(...),
+                           db: Session = Depends(get_db)):
+    """Grant or decline a pending request for the extension officer role."""
+    if action not in {"grant", "decline"}:
+        raise HTTPException(status_code=422,
+                            detail="action must be grant or decline")
+
+    farmer = db.get(Farmer, farmer_id)
+    if not farmer:
+        raise HTTPException(status_code=404, detail="No such account.")
+    if not farmer.officer_requested:
+        raise HTTPException(status_code=409,
+                            detail="This account has no pending request.")
+
+    if action == "grant":
+        farmer.role = Role.OFFICER
+    farmer.officer_requested = False
+    db.commit()
+    return {"farmer_id": farmer_id, "role": farmer.role.value, "action": action}
+
+
 @router.get("/requests", response_model=list[HistoryItem])
 def requests(
     limit: int = Query(default=50, ge=1, le=200),

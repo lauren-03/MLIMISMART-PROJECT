@@ -12,6 +12,34 @@ export const STRINGS = {
   navProfile:     { EN: 'My profile',            NY: 'Mbiri yanga' },
   navAdmin:       { EN: 'Admin',                 NY: 'Woyanganira' },
   navOfficer:     { EN: 'Officer review',       NY: 'Kuwunika kwa ofesala' },
+
+  // ---- choosing an account type at registration ----
+  accountTypeLabel: { EN: 'I am registering as',
+                      NY: 'Ndikulembetsa ngati' },
+  typeFarmer:     { EN: 'Smallholder farmer',
+                    NY: 'Mlimi wamng’ono' },
+  typeFarmerHint: { EN: 'I grow tea and want advice',
+                    NY: 'Ndimalima tiyi ndipo ndikufuna uphungu' },
+  typeOfficer:    { EN: 'Extension officer',
+                    NY: 'Ofesala wa ulimi' },
+  typeOfficerHint: { EN: 'I advise farmers and check the advice given',
+                     NY: 'Ndimalangiza alimi ndi kuwunika uphungu' },
+  officerPendingNote: {
+    EN: 'Your account will be created as a farmer. An administrator must '
+      + 'approve the extension officer role before you can review advice.',
+    NY: 'Akaunti yanu idzapangidwa ngati ya mlimi. Woyanganira ayenera '
+      + 'kuvomereza udindo wa ofesala musanayambe kuwunika uphungu.' },
+
+  // ---- an officer enrolling a farmer ----
+  addFarmer:      { EN: 'Add a farmer',         NY: 'Onjezani mlimi' },
+  addFarmerIntro: { EN: 'Enrol a grower who cannot register themselves. '
+                      + 'Set a starter password and ask them to change it '
+                      + 'after their first sign-in.',
+                    NY: 'Lembetsani mlimi amene sangathe kudzilembetsa. '
+                      + 'Mupatseni mawu achinsinsi oyambira ndipo '
+                      + 'awasinthe akalowa koyamba.' },
+  starterPassword: { EN: 'Starter password',    NY: 'Mawu achinsinsi oyambira' },
+  farmerAdded:    { EN: 'Farmer added',         NY: 'Mlimi walembetsedwa' },
   navSms:         { EN: 'SMS',                   NY: 'SMS' },
   login:          { EN: 'Log in',                NY: 'Lowani' },
   logout:         { EN: 'Log out',               NY: 'Tulukani' },

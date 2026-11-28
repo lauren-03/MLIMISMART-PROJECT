@@ -18,6 +18,92 @@ import SystemPanel from './SystemPanel'
 const PIE_COLOURS = ['#1b7a3a', '#a4522d', '#b26a00', '#2e9c4f', '#b5e07a']
 const TABS = ['stats', 'models', 'database', 'alerts', 'farmers', 'requests', 'knowledge', 'sms', 'ussd']
 
+/** Pending requests for the extension officer role.
+ *
+ *  Registration is open to anyone, so choosing "extension officer" on the
+ *  form only records a request. The role is granted here, by a person, or
+ *  it is not granted at all.
+ */
+function OfficerRequestsPanel() {
+  const [rows, setRows] = useState([])
+  const [busy, setBusy] = useState(null)
+  const [problem, setProblem] = useState(null)
+
+  const load = () =>
+    api
+      .get('/admin/officer-requests')
+      .then(({ data }) => setRows(data))
+      .catch((err) => setProblem(errorMessage(err)))
+
+  useEffect(() => { load() }, [])
+
+  const decide = (farmerId, action) => {
+    setBusy(farmerId)
+    setProblem(null)
+    api
+      .post(`/admin/officer-requests/${farmerId}`, null, { params: { action } })
+      .then(() => setRows((r) => r.filter((x) => x.farmer_id !== farmerId)))
+      .catch((err) => setProblem(errorMessage(err)))
+      .finally(() => setBusy(null))
+  }
+
+  if (problem) {
+    return <div className="alert alert-danger py-2 px-3 small">{problem}</div>
+  }
+  if (!rows.length) return null
+
+  return (
+    <div className="border rounded p-3 mb-4">
+      <h2 className="h6 mb-1">
+        <i className="bi bi-person-badge me-1" />
+        Extension officer requests
+        <span className="badge bg-warning text-dark ms-2">{rows.length}</span>
+      </h2>
+      <p className="small text-muted">
+        These people chose &quot;extension officer&quot; when they registered.
+        Each holds an ordinary farmer account until you grant the role.
+        An officer can see every farmer&apos;s details and every question
+        asked, so grant it only to someone you know.
+      </p>
+      <div className="table-responsive">
+        <table className="table table-sm align-middle mb-0">
+          <thead>
+            <tr>
+              <th>Name</th><th>Phone</th><th>Area</th><th>Registered</th>
+              <th className="text-end">Decision</th>
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map((r) => (
+              <tr key={r.farmer_id}>
+                <td>{r.name}</td>
+                <td>{r.phone}</td>
+                <td>{r.location || '-'}</td>
+                <td>{r.created_at
+                  ? new Date(r.created_at).toLocaleDateString()
+                  : '-'}</td>
+                <td className="text-end">
+                  <button className="btn btn-sm btn-tea me-1"
+                          disabled={busy === r.farmer_id}
+                          onClick={() => decide(r.farmer_id, 'grant')}>
+                    Grant
+                  </button>
+                  <button className="btn btn-sm btn-outline-secondary"
+                          disabled={busy === r.farmer_id}
+                          onClick={() => decide(r.farmer_id, 'decline')}>
+                    Decline
+                  </button>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  )
+}
+
+
 export default function Admin() {
   const { language, t } = useApp()
   const [tab, setTab] = useState('stats')
@@ -185,6 +271,8 @@ export default function Admin() {
 
         {tab === 'database' && <DatabasePanel />}
         {tab === 'models' && <ModelsPanel />}
+
+        {tab === 'farmers' && <OfficerRequestsPanel />}
 
         {tab !== 'stats' && tab !== 'alerts' && tab !== 'database' && <AdminTables tab={tab} data={data} />}
       </div>

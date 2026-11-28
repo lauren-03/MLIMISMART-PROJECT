@@ -19,9 +19,14 @@ from pydantic import BaseModel, Field
 from sqlalchemy import desc, func, select
 from sqlalchemy.orm import Session
 
+from ..data.locations import match as match_area
 from ..database import get_db
 from ..deps import get_current_officer
-from ..models import AdviceRequest, AdviceResponse, Farmer, HarvestRecord, Role
+from ..models import (
+    AdviceRequest, AdviceResponse, Farmer, HarvestRecord, Language, Role,
+)
+from ..schemas import FarmerEnrol, FarmerOut
+from ..security import hash_password, password_problems
 
 router = APIRouter(prefix="/api/officer", tags=["extension officer"])
 
@@ -187,6 +192,52 @@ def farmers(location: str | None = None,
             "last_question": last,
         })
     return out
+
+
+@router.post("/farmers", response_model=FarmerOut, status_code=201)
+def enrol_farmer(payload: FarmerEnrol,
+                 db: Session = Depends(get_db),
+                 officer: Farmer = Depends(get_current_officer)):
+    """Enrol a smallholder farmer on their behalf.
+
+    Extension officers meet growers who have no smartphone and no way to
+    register themselves. The officer takes their details in the field and
+    sets a starter password, which the farmer changes once they sign in.
+
+    The new account is always an ordinary farmer. An officer cannot create
+    another officer, so this route cannot be used to spread the role.
+    """
+    phone = payload.phone
+    if db.scalar(select(Farmer).where(Farmer.phone == phone)):
+        raise HTTPException(
+            status_code=409,
+            detail="Someone is already registered with this phone number.")
+
+    problems = password_problems(payload.password, name=payload.name, phone=phone)
+    if problems:
+        raise HTTPException(status_code=422, detail=problems[0])
+
+    area = match_area(payload.location or "Thyolo")
+    if not area:
+        raise HTTPException(
+            status_code=422,
+            detail="Choose an area in Thyolo or Mulanje district.")
+
+    farmer = Farmer(
+        name=payload.name.strip(),
+        phone=phone,
+        password_hash=hash_password(payload.password),
+        location=area,
+        language=Language(payload.language),
+        farm_size_ha=payload.farm_size_ha,
+        years_farming=payload.years_farming,
+        role=Role.FARMER,
+        added_by=officer.farmer_id,
+    )
+    db.add(farmer)
+    db.commit()
+    db.refresh(farmer)
+    return FarmerOut.model_validate(farmer)
 
 
 @router.get("/topics")

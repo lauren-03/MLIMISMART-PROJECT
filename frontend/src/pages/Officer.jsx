@@ -35,6 +35,15 @@ export default function Officer() {
   const [saving, setSaving] = useState(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState(null)
+  // Enrolling a grower who cannot register themselves.
+  const [showAdd, setShowAdd] = useState(false)
+  const [newFarmer, setNewFarmer] = useState({
+    name: '', phone: '', password: '', location: 'Thyolo',
+    language: 'NY', farm_size_ha: '', years_farming: '',
+  })
+  const [addError, setAddError] = useState(null)
+  const [addBusy, setAddBusy] = useState(false)
+  const [added, setAdded] = useState(null)
 
   const load = useCallback(() => {
     setLoading(true)
@@ -58,6 +67,36 @@ export default function Officer() {
   }, [showReviewed])
 
   useEffect(load, [load])
+
+  const addFarmer = (event) => {
+    event.preventDefault()
+    setAddBusy(true)
+    setAddError(null)
+    api
+      .post('/officer/farmers', {
+        ...newFarmer,
+        farm_size_ha: newFarmer.farm_size_ha === ''
+          ? null : Number(newFarmer.farm_size_ha),
+        years_farming: newFarmer.years_farming === ''
+          ? null : Number(newFarmer.years_farming),
+      })
+      .then(({ data }) => {
+        setAdded(data.name)
+        setNewFarmer({
+          name: '', phone: '', password: '', location: 'Thyolo',
+          language: 'NY', farm_size_ha: '', years_farming: '',
+        })
+        setShowAdd(false)
+        load()
+      })
+      .catch((err) => setAddError(errorMessage(err)))
+      .finally(() => setAddBusy(false))
+  }
+
+  const changeNew = (event) => {
+    const { name, value } = event.target
+    setNewFarmer((f) => ({ ...f, [name]: value }))
+  }
 
   // Submitting a verdict removes the item from the queue straight away, so
   // the officer always sees what is still outstanding.
@@ -250,6 +289,95 @@ export default function Officer() {
 
       {/* --------------------------------------------------- my farmers */}
       {tab === 'farmers' && (
+        <>
+        <div className="d-flex justify-content-between align-items-center mb-3">
+          <p className="text-muted small mb-0">
+            {farmers.length} farmer{farmers.length === 1 ? '' : 's'} enrolled
+          </p>
+          <button className="btn btn-sm btn-tea"
+                  onClick={() => { setShowAdd((v) => !v); setAdded(null) }}>
+            <i className="bi bi-person-plus me-1" />
+            {showAdd ? 'Cancel' : 'Add a farmer'}
+          </button>
+        </div>
+
+        {added && (
+          <div className="alert alert-success py-2 px-3 small">
+            <i className="bi bi-check-circle me-1" />
+            {added} has been added. Tell them to sign in with their phone
+            number and change the starter password.
+          </div>
+        )}
+
+        {showAdd && (
+          <form onSubmit={addFarmer} className="border rounded p-3 mb-4">
+            <p className="small text-muted">
+              Enrol a grower who cannot register themselves. Set a starter
+              password and ask them to change it after their first sign-in.
+            </p>
+            {addError && (
+              <div className="alert alert-danger py-2 px-3 small">{addError}</div>
+            )}
+            <div className="row g-2">
+              <div className="col-md-6">
+                <label className="form-label small" htmlFor="nf-name">Full name</label>
+                <input id="nf-name" name="name" className="form-control form-control-sm"
+                       value={newFarmer.name} onChange={changeNew} required
+                       minLength={2} maxLength={120} />
+              </div>
+              <div className="col-md-6">
+                <label className="form-label small" htmlFor="nf-phone">Phone number</label>
+                <input id="nf-phone" name="phone" className="form-control form-control-sm"
+                       value={newFarmer.phone} onChange={changeNew} required
+                       inputMode="numeric" placeholder="0991234567" />
+              </div>
+              <div className="col-md-6">
+                <label className="form-label small" htmlFor="nf-pass">
+                  Starter password
+                </label>
+                <input id="nf-pass" name="password" type="text"
+                       className="form-control form-control-sm"
+                       value={newFarmer.password} onChange={changeNew} required
+                       autoComplete="off" />
+              </div>
+              <div className="col-md-3">
+                <label className="form-label small" htmlFor="nf-loc">Area</label>
+                <input id="nf-loc" name="location" className="form-control form-control-sm"
+                       value={newFarmer.location} onChange={changeNew} required />
+              </div>
+              <div className="col-md-3">
+                <label className="form-label small" htmlFor="nf-lang">Language</label>
+                <select id="nf-lang" name="language" className="form-select form-select-sm"
+                        value={newFarmer.language} onChange={changeNew}>
+                  <option value="NY">Chichewa</option>
+                  <option value="EN">English</option>
+                </select>
+              </div>
+              <div className="col-md-3">
+                <label className="form-label small" htmlFor="nf-size">
+                  Farm size (ha)
+                </label>
+                <input id="nf-size" name="farm_size_ha" type="number" step="0.1" min="0"
+                       className="form-control form-control-sm"
+                       value={newFarmer.farm_size_ha} onChange={changeNew}
+                       placeholder="optional" />
+              </div>
+              <div className="col-md-3">
+                <label className="form-label small" htmlFor="nf-years">
+                  Years farming
+                </label>
+                <input id="nf-years" name="years_farming" type="number" min="0"
+                       className="form-control form-control-sm"
+                       value={newFarmer.years_farming} onChange={changeNew}
+                       placeholder="optional" />
+              </div>
+            </div>
+            <button className="btn btn-sm btn-tea mt-3" disabled={addBusy}>
+              {addBusy ? 'Adding...' : 'Add farmer'}
+            </button>
+          </form>
+        )}
+
         <div className="table-responsive">
           <table className="table table-sm align-middle">
             <thead>
@@ -273,6 +401,7 @@ export default function Officer() {
             </tbody>
           </table>
         </div>
+        </>
       )}
 
       {/* ----------------------------------------------------- harvests */}

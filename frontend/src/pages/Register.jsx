@@ -20,6 +20,7 @@ export default function Register() {
     language,
     farm_size_ha: '',
     years_farming: '',
+    account_type: 'FARMER',
   })
   const [error, setError] = useState(null)
   const [busy, setBusy] = useState(false)
@@ -72,6 +73,47 @@ export default function Register() {
 
               <form onSubmit={submit}>
                 <div className="row g-3">
+                  <div className="col-12">
+                    <label className="form-label d-block">
+                      {t('accountTypeLabel')}
+                    </label>
+                    <div className="row g-2">
+                      {[
+                        { key: 'FARMER', icon: 'person', title: t('typeFarmer'),
+                          hint: t('typeFarmerHint') },
+                        { key: 'OFFICER', icon: 'clipboard-check', title: t('typeOfficer'),
+                          hint: t('typeOfficerHint') },
+                      ].map((opt) => (
+                        <div className="col-sm-6" key={opt.key}>
+                          <button
+                            type="button"
+                            className={`btn w-100 text-start p-3 h-100 ${
+                              form.account_type === opt.key
+                                ? 'btn-tea'
+                                : 'btn-outline-secondary'
+                            }`}
+                            aria-pressed={form.account_type === opt.key}
+                            onClick={() =>
+                              setForm((f) => ({ ...f, account_type: opt.key }))
+                            }
+                          >
+                            <span className="d-flex align-items-center gap-2 mb-1">
+                              <i className={`bi bi-${opt.icon}`} />
+                              <strong>{opt.title}</strong>
+                            </span>
+                            <small className="d-block opacity-75">{opt.hint}</small>
+                          </button>
+                        </div>
+                      ))}
+                    </div>
+                    {form.account_type === 'OFFICER' && (
+                      <div className="alert alert-warning mt-2 mb-0 py-2 px-3 small">
+                        <i className="bi bi-info-circle me-1" />
+                        {t('officerPendingNote')}
+                      </div>
+                    )}
+                  </div>
+
                   <div className="col-md-6">
                     <label className="form-label" htmlFor="name">
                       {t('fullName')}

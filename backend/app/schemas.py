@@ -13,6 +13,52 @@ class FarmerRegister(BaseModel):
     language: str = Field(default="NY")
     farm_size_ha: float | None = Field(default=None, ge=0, le=1000)
     years_farming: int | None = Field(default=None, ge=0, le=100)
+    # What the person says they are. "OFFICER" only records a request for
+    # the role: the account is created as a farmer either way, and an
+    # administrator must grant the role before it takes effect.
+    account_type: str = Field(default="FARMER")
+
+    @field_validator("phone")
+    @classmethod
+    def clean_phone(cls, value: str) -> str:
+        digits = "".join(c for c in value if c.isdigit())
+        if len(digits) < 9:
+            raise ValueError("Enter a valid Malawi phone number, e.g. 0991234567")
+        return digits
+
+    @field_validator("language")
+    @classmethod
+    def check_language(cls, value: str) -> str:
+        value = value.upper()
+        if value not in {"EN", "NY"}:
+            raise ValueError("Language must be EN or NY")
+        return value
+
+    @field_validator("account_type")
+    @classmethod
+    def check_account_type(cls, value: str) -> str:
+        value = (value or "FARMER").upper()
+        if value not in {"FARMER", "OFFICER"}:
+            raise ValueError(
+                "Choose either smallholder farmer or extension officer.")
+        return value
+
+
+class FarmerEnrol(BaseModel):
+    """A smallholder farmer enrolled by an extension officer.
+
+    The officer sets a starter password and tells the farmer to change it
+    once they sign in. There is no account_type here: an officer may only
+    enrol farmers, never other officers.
+    """
+
+    name: str = Field(min_length=2, max_length=120)
+    phone: str = Field(min_length=9, max_length=20)
+    password: str = Field(min_length=4, max_length=128)
+    location: str = Field(default="Thyolo", max_length=80)
+    language: str = Field(default="NY")
+    farm_size_ha: float | None = Field(default=None, ge=0, le=1000)
+    years_farming: int | None = Field(default=None, ge=0, le=100)
 
     @field_validator("phone")
     @classmethod

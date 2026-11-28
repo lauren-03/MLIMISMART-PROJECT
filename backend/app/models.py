@@ -48,6 +48,14 @@ class Farmer(Base):
     farm_size_ha: Mapped[float | None] = mapped_column(Float, nullable=True)
     years_farming: Mapped[int | None] = mapped_column(Integer, nullable=True)
     role: Mapped[Role] = mapped_column(Enum(Role), default=Role.FARMER)
+    # Set when someone asks to be an extension officer at registration. The
+    # account is still created as an ordinary farmer, and only an
+    # administrator may grant the officer role, so asking for it on the
+    # registration form confers no access by itself.
+    officer_requested: Mapped[bool] = mapped_column(Boolean, default=False)
+    # The officer who enrolled this farmer, when the farmer did not register
+    # themselves. Null for self-registered accounts.
+    added_by: Mapped[int | None] = mapped_column(Integer, nullable=True)
     is_active: Mapped[bool] = mapped_column(Boolean, default=True)
     created_at: Mapped[datetime] = mapped_column(DateTime, server_default=func.now())
 

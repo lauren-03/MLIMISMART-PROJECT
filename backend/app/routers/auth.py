@@ -54,7 +54,12 @@ def register(payload: FarmerRegister, db: Session = Depends(get_db)):
         language=Language(payload.language),
         farm_size_ha=payload.farm_size_ha,
         years_farming=payload.years_farming,
+        # Always a farmer at this point. Choosing "extension officer" on the
+        # form records a request that an administrator must grant; it never
+        # creates an officer account on its own, because the registration
+        # form is open to anyone on the internet.
         role=Role.FARMER,
+        officer_requested=(payload.account_type == "OFFICER"),
     )
     db.add(farmer)
     db.commit()
