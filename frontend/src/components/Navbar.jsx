@@ -59,7 +59,7 @@ function Dropdown({ label, icon, items, onNavigate }) {
 }
 
 export default function Navbar() {
-  const { farmer, isAdmin, logout, t } = useApp()
+  const { farmer, isAdmin, isOfficer, logout, t } = useApp()
   const navigate = useNavigate()
   const [open, setOpen] = useState(false)
 
@@ -149,6 +149,13 @@ export default function Navbar() {
                 {t('navAbout')}
               </NavLink>
             </li>
+            {(isOfficer || isAdmin) && (
+              <li className="nav-item">
+                <NavLink to="/officer" className={linkClass} onClick={close}>
+                  {t('navOfficer')}
+                </NavLink>
+              </li>
+            )}
             {isAdmin && (
               <li className="nav-item">
                 <NavLink to="/admin" className={linkClass} onClick={close}>

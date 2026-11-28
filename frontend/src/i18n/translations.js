@@ -11,6 +11,7 @@ export const STRINGS = {
   navHistory:     { EN: 'My advice',             NY: 'Uphungu wanga' },
   navProfile:     { EN: 'My profile',            NY: 'Mbiri yanga' },
   navAdmin:       { EN: 'Admin',                 NY: 'Woyanganira' },
+  navOfficer:     { EN: 'Officer review',       NY: 'Kuwunika kwa ofesala' },
   navSms:         { EN: 'SMS',                   NY: 'SMS' },
   login:          { EN: 'Log in',                NY: 'Lowani' },
   logout:         { EN: 'Log out',               NY: 'Tulukani' },
