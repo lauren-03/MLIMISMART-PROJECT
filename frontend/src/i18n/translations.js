@@ -34,6 +34,13 @@ export const STRINGS = {
   officerPendingTitle: {
     EN: 'Waiting for approval',
     NY: 'Mukudikira chivomerezo' },
+  officerPendingBody: {
+    EN: 'Your request to join as an extension officer has been received. '
+      + 'An administrator must approve it before you can sign in. You will '
+      + 'not be able to log in until then.',
+    NY: 'Pempho lanu loti mukhale ofesala wa ulimi lalandiridwa. '
+      + 'Woyanganira ayenera kuvomereza pempholi musanathe kulowa. '
+      + 'Simudzatha kulowa mpaka pamenepo.' },
   backHome:       { EN: 'Back to home',         NY: 'Bwererani kunyumba' },
 
   // ---- an officer enrolling a farmer ----

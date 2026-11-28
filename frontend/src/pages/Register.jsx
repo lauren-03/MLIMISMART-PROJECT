@@ -80,7 +80,9 @@ export default function Register() {
                 <div className="text-center py-3">
                   <i className="bi bi-hourglass-split display-5 text-tea" />
                   <h2 className="h5 mt-3">{t('officerPendingTitle')}</h2>
-                  <p className="text-muted">{pending}</p>
+                  {/* The server's message is English only, so the reader is
+                      shown the translated wording instead. */}
+                  <p className="text-muted">{t('officerPendingBody')}</p>
                   <Link className="btn btn-outline-tea mt-2" to="/">
                     {t('backHome')}
                   </Link>

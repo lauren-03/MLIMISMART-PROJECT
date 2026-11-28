@@ -24,6 +24,9 @@ const VERDICTS = [
 
 export default function Officer() {
   const { language } = useApp()
+  // The stored value is 'NY' or 'EN'; compare without case so a
+  // Chichewa speaker actually sees Chichewa.
+  const isChichewa = String(language).toUpperCase() === 'NY'
   const [tab, setTab] = useState('review')
   const [summary, setSummary] = useState(null)
   const [queue, setQueue] = useState([])
@@ -134,13 +137,13 @@ export default function Officer() {
         <i className="bi bi-clipboard2-check display-6 text-tea" />
         <div>
           <p className="text-uppercase small text-muted mb-1 fw-semibold">
-            {language === 'ny' ? 'Ofesala wa ulimi' : 'Extension officer'}
+            {isChichewa ? 'Ofesala wa ulimi' : 'Extension officer'}
           </p>
           <h1 className="h4 mb-1">
-            {language === 'ny' ? 'Ntchito yanu' : 'Your work'}
+            {isChichewa ? 'Ntchito yanu' : 'Your work'}
           </h1>
           <p className="text-muted mb-0 small">
-            {language === 'ny'
+            {isChichewa
               ? 'Onani uphungu umene MlimiSmart wapereka, tsimikizani ngati ndi wolondola, ndipo lembetsani alimi atsopano.'
               : 'Check the advice MlimiSmart has given, record whether it was agronomically sound, and enrol growers who cannot register themselves.'}
           </p>
